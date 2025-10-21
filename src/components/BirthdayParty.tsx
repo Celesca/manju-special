@@ -10,7 +10,7 @@ export default function BirthdayParty() {
     const handleScroll = (e: WheelEvent) => {
       if (!canScroll) return
 
-      if (e.deltaY > 0 && section < 4) {
+      if (e.deltaY > 0 && section < 6) {
         setCanScroll(false)
         setTimeout(() => {
           setSection((prev) => prev + 1)
@@ -184,11 +184,60 @@ export default function BirthdayParty() {
             </motion.div>
           </motion.section>
         )}
+
+        {section === 5 && (
+          <motion.section
+            key="section-5"
+            className="party-section thank-you-section"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <motion.div className="thank-you-content" variants={itemVariants}>
+              <h2>ขอบคุณที่อยู่ข้างกันนะคะ มิจัง</h2>
+              <p className="thank-you-text">
+                ขอบคุณที่เลือกอยู่ข้างฉันทุกวัน ขอบคุณสำหรับทุกสิ่งที่เธอทำให้
+              </p>
+            </motion.div>
+          </motion.section>
+        )}
+
+        {section === 6 && (
+          <motion.section
+            key="section-6"
+            className="party-section gallery-section"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <motion.div className="gallery-content" variants={itemVariants}>
+              <h2>Our Memories</h2>
+              <div className="gallery-grid">
+                {Array.from({ length: 16 }).map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="gallery-item"
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="gallery-placeholder">
+                      <span className="placeholder-icon">📷</span>
+                      <p className="placeholder-text">Photo {i + 1}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+              <p className="gallery-note">Add your favorite memories here ✨</p>
+            </motion.div>
+          </motion.section>
+        )}
       </AnimatePresence>
 
       {/* Navigation indicator */}
       <div className="section-indicator">
-        {Array.from({ length: 5 }).map((_, i) => (
+        {Array.from({ length: 7 }).map((_, i) => (
           <motion.div
             key={i}
             className={`dot ${i === section ? 'active' : ''}`}

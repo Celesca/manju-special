@@ -198,6 +198,104 @@
   display: inline-block;
 }
 
+/* Thank You Section */
+.thank-you-section {
+  background: linear-gradient(135deg, #f9f7f5 0%, #f2ede7 100%);
+}
+
+.thank-you-content {
+  text-align: center;
+  max-width: 700px;
+}
+
+.thank-you-content h2 {
+  font-size: 2.5rem;
+  font-weight: 400;
+  color: #2d2d2d;
+  margin: 0 0 1.5rem 0;
+  letter-spacing: 0.5px;
+}
+
+.thank-you-text {
+  font-size: 1.15rem;
+  font-weight: 300;
+  color: #555;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* Gallery Section */
+.gallery-section {
+  background: linear-gradient(135deg, #f5f3f0 0%, #ede9e4 100%);
+  padding: 3rem 2rem;
+}
+
+.gallery-content {
+  width: 100%;
+  max-width: 1200px;
+}
+
+.gallery-content h2 {
+  font-size: 2.5rem;
+  font-weight: 400;
+  color: #2d2d2d;
+  margin: 0 0 2rem 0;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.gallery-item {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+.gallery-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #f0ebe5 0%, #e8dfd7 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+  transition: all 0.3s ease;
+}
+
+.gallery-item:hover .gallery-placeholder {
+  background: linear-gradient(135deg, #e8dfd7 0%, #ddd3cb 100%);
+}
+
+.placeholder-icon {
+  font-size: 2.5rem;
+  display: block;
+}
+
+.placeholder-text {
+  font-size: 0.85rem;
+  color: #999;
+  margin: 0;
+  font-weight: 300;
+  text-align: center;
+}
+
+.gallery-note {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 300;
+  color: #999;
+  margin: 0;
+}
+
 /* Navigation Indicator */
 .section-indicator {
   position: fixed;
@@ -242,7 +340,9 @@
   .story-content h2,
   .memories-content h2,
   .wishes-content h2,
-  .closing-content h2 {
+  .closing-content h2,
+  .thank-you-content h2,
+  .gallery-content h2 {
     font-size: 2rem;
   }
 
@@ -253,6 +353,19 @@
 
   .memories-grid {
     grid-template-columns: 1fr;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+  }
+
+  .placeholder-icon {
+    font-size: 2rem;
+  }
+
+  .thank-you-text {
+    font-size: 1rem;
   }
 }
 
