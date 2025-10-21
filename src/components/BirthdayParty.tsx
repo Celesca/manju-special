@@ -5,6 +5,8 @@ import '../styles/BirthdayParty.css'
 export default function BirthdayParty() {
   const [section, setSection] = useState(0)
   const [canScroll, setCanScroll] = useState(true)
+  const [photos, setPhotos] = useState<string[]>([])
+  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null)
 
   useEffect(() => {
     const handleScroll = (e: WheelEvent) => {
@@ -28,6 +30,68 @@ export default function BirthdayParty() {
     window.addEventListener('wheel', handleScroll, { passive: true })
     return () => window.removeEventListener('wheel', handleScroll)
   }, [section, canScroll])
+
+  // pick a random photo when entering the story section
+  useEffect(() => {
+    if (section === 1 && photos.length > 0) {
+      const idx = Math.floor(Math.random() * photos.length)
+      setSelectedPhoto(photos[idx])
+    }
+  }, [section, photos])
+
+  // Load photos from public/photos folder
+  useEffect(() => {
+    const loadPhotos = async () => {
+      try {
+        // Try to load a manifest.json in public/photos for a reliable file list
+        const manifestResp = await fetch('/photos/manifest.json')
+        if (manifestResp.ok) {
+          const list = await manifestResp.json()
+          if (Array.isArray(list) && list.length > 0) {
+            setPhotos(list)
+            return
+          }
+        }
+
+        // Fallback: fetch directory listing and parse HTML (works on some static servers)
+        const response = await fetch('/photos/')
+        if (response.ok) {
+          const text = await response.text()
+          // Parse HTML to extract image filenames
+          const parser = new DOMParser()
+          const doc = parser.parseFromString(text, 'text/html')
+          const links = doc.querySelectorAll('a')
+          const imageFiles: string[] = Array.from(links)
+            .map((link) => link.getAttribute('href'))
+            .filter(
+              (href): href is string =>
+                href !== null &&
+                /\.(jpg|jpeg|png|gif|webp)$/i.test(href) &&
+                !href.startsWith('/')
+            )
+          if (imageFiles.length > 0) {
+            setPhotos(imageFiles)
+            return
+          }
+        }
+      } catch {
+        // Fallback: use predefined photo list
+        const defaultPhotos = [
+          'photo1.jpg',
+          'photo2.jpg',
+          'photo3.jpg',
+          'photo4.jpg',
+          'photo5.jpg',
+          'photo6.jpg',
+          'photo7.jpg',
+          'photo8.jpg',
+        ]
+        setPhotos(defaultPhotos)
+      }
+    }
+
+    loadPhotos()
+  }, [])
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -91,7 +155,18 @@ export default function BirthdayParty() {
               </p>
             </motion.div>
             <motion.div className="illustration-space" variants={itemVariants}>
-              <p className="placeholder">Your Photo Here 📸</p>
+              {selectedPhoto ? (
+                <img
+                  src={`/photos/${selectedPhoto}`}
+                  alt="Story photo"
+                  className="story-photo"
+                />
+              ) : (
+                <div className="gallery-placeholder">
+                  <span className="placeholder-icon">📷</span>
+                  <p className="placeholder-text">Your Photo Here 📸</p>
+                </div>
+              )}
             </motion.div>
           </motion.section>
         )}
@@ -108,27 +183,34 @@ export default function BirthdayParty() {
             <motion.div className="memories-content" variants={itemVariants}>
               <h2>ความทรงจำที่สวยงาม</h2>
               <div className="memories-grid">
-                <motion.div
-                  className="memory-card"
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <p>💎 Moment 1</p>
-                </motion.div>
-                <motion.div
-                  className="memory-card"
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <p>💎 Moment 2</p>
-                </motion.div>
-                <motion.div
-                  className="memory-card"
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <p>� Moment 3</p>
-                </motion.div>
+                {photos.length > 0 ? (
+                  Array.from({ length: 3 }).map((_, idx) => {
+                    const randomIdx = Math.floor(Math.random() * photos.length)
+                    const photo = photos[randomIdx]
+                    return (
+                      <motion.div
+                        key={idx}
+                        className="memory-card"
+                        whileHover={{ y: -5 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <img
+                          src={`/photos/${photo}`}
+                          alt={`Memory ${idx + 1}`}
+                          className="memory-image"
+                        />
+                      </motion.div>
+                    )
+                  })
+                ) : (
+                  <motion.div
+                    className="memory-card"
+                    whileHover={{ y: -5 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <p>💎 No Memories</p>
+                  </motion.div>
+                )}
               </div>
             </motion.div>
           </motion.section>
@@ -215,21 +297,35 @@ export default function BirthdayParty() {
             <motion.div className="gallery-content" variants={itemVariants}>
               <h2>Our Memories</h2>
               <div className="gallery-grid">
-                {Array.from({ length: 16 }).map((_, i) => (
+                {photos.length > 0 ? (
+                  photos.map((photo, i) => (
+                    <motion.div
+                      key={i}
+                      className="gallery-item"
+                      whileHover={{ scale: 1.05 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <img
+                        src={`/photos/${photo}`}
+                        alt={`Memory ${i + 1}`}
+                        className="gallery-image"
+                      />
+                    </motion.div>
+                  ))
+                ) : (
                   <motion.div
-                    key={i}
                     className="gallery-item"
                     whileHover={{ scale: 1.05 }}
                     transition={{ duration: 0.3 }}
                   >
                     <div className="gallery-placeholder">
                       <span className="placeholder-icon">📷</span>
-                      <p className="placeholder-text">Photo {i + 1}</p>
+                      <p className="placeholder-text">Add photos to public/photos/</p>
                     </div>
                   </motion.div>
-                ))}
+                )}
               </div>
-              <p className="gallery-note">Add your favorite memories here ✨</p>
+              <p className="gallery-note">Our beautiful memories together ✨</p>
             </motion.div>
           </motion.section>
         )}
